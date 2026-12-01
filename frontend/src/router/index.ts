@@ -36,13 +36,23 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'business/projects',
-        component: () => import('@/views/PlaceholderView.vue'),
-        props: { title: '项目经营', description: '项目主数据与项目经营详情将在阶段二实现。' }
+        name: 'projects',
+        component: () => import('@/views/projects/ProjectsView.vue')
+      },
+      {
+        path: 'business/projects/:id',
+        name: 'project-detail',
+        component: () => import('@/views/projects/ProjectDetailView.vue')
       },
       {
         path: 'business/contracts',
-        component: () => import('@/views/PlaceholderView.vue'),
-        props: { title: '合同管理', description: '合同、项目关系和合同变更将在阶段二实现。' }
+        name: 'contracts',
+        component: () => import('@/views/contracts/ContractsView.vue')
+      },
+      {
+        path: 'business/contracts/:id',
+        name: 'contract-detail',
+        component: () => import('@/views/contracts/ContractDetailView.vue')
       },
       {
         path: 'business/revenue',

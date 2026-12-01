@@ -11,6 +11,9 @@ spring:
       ddl-auto: create-drop
   session:
     timeout: 8h
+  sql:
+    init:
+      mode: always
 
 app:
   bootstrap-admin:

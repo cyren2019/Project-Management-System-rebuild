@@ -2,10 +2,18 @@ package com.company.biz;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.company.biz.audit.AuditRecordRepository;
 import com.company.biz.common.ApiException;
+import com.company.biz.counterparty.CounterpartyRepository;
+import com.company.biz.contract.ContractChangeRepository;
+import com.company.biz.contract.ContractProjectRepository;
+import com.company.biz.contract.ContractRepository;
 import com.company.biz.department.CreateDepartmentRequest;
 import com.company.biz.department.DepartmentRepository;
 import com.company.biz.department.DepartmentService;
+import com.company.biz.project.BusinessProjectRepository;
+import com.company.biz.project.ProjectDepartmentChangeRepository;
+import com.company.biz.project.ProjectTypeRepository;
 import com.company.biz.user.BusinessRole;
 import com.company.biz.user.CreateUserRequest;
 import com.company.biz.user.UserAccessRequest;
@@ -34,10 +42,42 @@ class UserAdminServiceIntegrationTest {
     @Autowired
     private DepartmentRepository departmentRepository;
 
+    @Autowired
+    private AuditRecordRepository auditRepository;
+
+    @Autowired
+    private CounterpartyRepository counterpartyRepository;
+
+    @Autowired
+    private ContractChangeRepository contractChangeRepository;
+
+    @Autowired
+    private ContractProjectRepository contractProjectRepository;
+
+    @Autowired
+    private ContractRepository contractRepository;
+
+    @Autowired
+    private ProjectDepartmentChangeRepository projectDepartmentChangeRepository;
+
+    @Autowired
+    private BusinessProjectRepository projectRepository;
+
+    @Autowired
+    private ProjectTypeRepository projectTypeRepository;
+
     @BeforeEach
     void cleanDatabase() {
+        auditRepository.deleteAll();
+        contractChangeRepository.deleteAll();
+        contractProjectRepository.deleteAll();
+        contractRepository.deleteAll();
+        counterpartyRepository.deleteAll();
+        projectDepartmentChangeRepository.deleteAll();
+        projectRepository.deleteAll();
         userRepository.deleteAll();
         departmentRepository.deleteAll();
+        projectTypeRepository.deleteAll();
     }
 
     @Test

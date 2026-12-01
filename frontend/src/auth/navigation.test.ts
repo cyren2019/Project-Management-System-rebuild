@@ -32,6 +32,7 @@ describe('navigationFor', () => {
       }]
     }))
     expect(items.map((item) => item.name)).toContain('accounting')
+    expect(items.find((item) => item.name === 'contracts')?.enabled).toBe(true)
     expect(items.map((item) => item.name)).not.toContain('users')
   })
 })
