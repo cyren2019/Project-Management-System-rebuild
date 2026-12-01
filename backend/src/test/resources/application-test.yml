@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:biztest;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  session:
+    timeout: 8h
+
+app:
+  bootstrap-admin:
+    enabled: false

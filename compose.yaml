@@ -1,0 +1,53 @@
+name: biz-management
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-biz}
+      POSTGRES_USER: ${POSTGRES_USER:-biz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-database-password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-biz} -d ${POSTGRES_DB:-biz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://database:5432/${POSTGRES_DB:-biz}
+      DB_USERNAME: ${POSTGRES_USER:-biz}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-change-me-database-password}
+      APP_BOOTSTRAP_ADMIN_USERNAME: ${APP_BOOTSTRAP_ADMIN_USERNAME:-admin}
+      APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-ChangeMe12345!}
+      ATTACHMENT_LOCAL_DIR: /data/attachments
+    volumes:
+      - attachments-data:/data/attachments
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${APP_PORT:-8088}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  attachments-data:

@@ -1,0 +1,84 @@
+package com.company.biz;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.company.biz.common.ApiException;
+import com.company.biz.department.CreateDepartmentRequest;
+import com.company.biz.department.DepartmentRepository;
+import com.company.biz.department.DepartmentService;
+import com.company.biz.user.BusinessRole;
+import com.company.biz.user.CreateUserRequest;
+import com.company.biz.user.UserAccessRequest;
+import com.company.biz.user.UserAccountRepository;
+import com.company.biz.user.UserAdminService;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest
+@ActiveProfiles("test")
+class UserAdminServiceIntegrationTest {
+
+    @Autowired
+    private UserAdminService userAdminService;
+
+    @Autowired
+    private DepartmentService departmentService;
+
+    @Autowired
+    private UserAccountRepository userRepository;
+
+    @Autowired
+    private DepartmentRepository departmentRepository;
+
+    @BeforeEach
+    void cleanDatabase() {
+        userRepository.deleteAll();
+        departmentRepository.deleteAll();
+    }
+
+    @Test
+    void departmentRolesRequireAnAuthorizedDepartmentAndOnePrimaryDepartment() {
+        var admin = userAdminService.create(
+            1L,
+            new CreateUserRequest("operator", "操作员", "Secret12345!", false)
+        );
+        var department = departmentService.create(
+            1L,
+            new CreateDepartmentRequest("FIN", "财务部")
+        );
+
+        assertThatThrownBy(() -> userAdminService.updateAccess(
+            1L,
+            admin.id(),
+            new UserAccessRequest(
+                false,
+                List.of(new UserAccessRequest.DepartmentMembershipInput(department.id(), false)),
+                List.of(),
+                admin.version()
+            )
+        ))
+            .isInstanceOf(ApiException.class)
+            .hasMessage("存在部门成员关系时必须指定一个主部门");
+
+        var updated = userAdminService.updateAccess(
+            1L,
+            admin.id(),
+            new UserAccessRequest(
+                false,
+                List.of(new UserAccessRequest.DepartmentMembershipInput(department.id(), true)),
+                List.of(new UserAccessRequest.BusinessRoleInput(
+                    BusinessRole.DEPARTMENT_HEAD,
+                    department.id()
+                )),
+                admin.version()
+            )
+        );
+
+        org.assertj.core.api.Assertions.assertThat(updated.departments()).hasSize(1);
+        org.assertj.core.api.Assertions.assertThat(updated.businessRoles()).hasSize(1);
+    }
+}
