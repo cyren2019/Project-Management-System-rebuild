@@ -56,8 +56,23 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'business/revenue',
-        component: () => import('@/views/PlaceholderView.vue'),
-        props: { title: '收入回款', description: '发票、回款和应收核销将在阶段三实现。' }
+        name: 'revenue',
+        component: () => import('@/views/invoices/InvoicesView.vue')
+      },
+      {
+        path: 'business/revenue/invoices/new',
+        name: 'invoice-new',
+        component: () => import('@/views/invoices/InvoiceEditorView.vue')
+      },
+      {
+        path: 'business/revenue/invoices/:id/edit',
+        name: 'invoice-edit',
+        component: () => import('@/views/invoices/InvoiceEditorView.vue')
+      },
+      {
+        path: 'business/revenue/invoices/:id',
+        name: 'invoice-detail',
+        component: () => import('@/views/invoices/InvoiceDetailView.vue')
       },
       {
         path: 'business/costs',

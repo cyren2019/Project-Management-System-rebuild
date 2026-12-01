@@ -11,6 +11,8 @@ import com.company.biz.contract.ContractRepository;
 import com.company.biz.department.CreateDepartmentRequest;
 import com.company.biz.department.DepartmentRepository;
 import com.company.biz.department.DepartmentService;
+import com.company.biz.invoice.InvoiceProjectAllocationRepository;
+import com.company.biz.invoice.InvoiceRepository;
 import com.company.biz.project.BusinessProjectRepository;
 import com.company.biz.project.ProjectDepartmentChangeRepository;
 import com.company.biz.project.ProjectTypeRepository;
@@ -58,6 +60,12 @@ class UserAdminServiceIntegrationTest {
     private ContractRepository contractRepository;
 
     @Autowired
+    private InvoiceProjectAllocationRepository invoiceAllocationRepository;
+
+    @Autowired
+    private InvoiceRepository invoiceRepository;
+
+    @Autowired
     private ProjectDepartmentChangeRepository projectDepartmentChangeRepository;
 
     @Autowired
@@ -69,6 +77,9 @@ class UserAdminServiceIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         auditRepository.deleteAll();
+        invoiceAllocationRepository.deleteAll();
+        invoiceRepository.deleteRedInvoices();
+        invoiceRepository.deleteNormalInvoices();
         contractChangeRepository.deleteAll();
         contractProjectRepository.deleteAll();
         contractRepository.deleteAll();

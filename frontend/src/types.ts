@@ -199,3 +199,78 @@ export interface ContractDetail {
   contract: Contract
   changes: ContractChange[]
 }
+
+export type InvoiceKind = 'NORMAL' | 'RED'
+export type InvoiceStatus = 'DRAFT' | 'CONFIRMED' | 'VOID'
+
+export interface InvoicePartyReference {
+  id: number
+  code: string
+  name: string
+}
+
+export interface InvoiceDepartmentReference {
+  id: number
+  code: string
+  name: string
+}
+
+export interface InvoiceAllocation {
+  id?: number
+  project?: {
+    id: number
+    code: string
+    name: string
+  }
+  projectId?: number
+  projectCode?: string
+  projectName?: string
+  accountingDepartment?: InvoiceDepartmentReference | null
+  allocatedNetAmount: string
+}
+
+export interface InvoiceReference {
+  id: number
+  code?: string | null
+  name?: string | null
+  invoiceCode?: string | null
+  invoiceNo?: string | null
+  type?: ContractType | null
+  status?: ContractStatus | null
+  department?: InvoiceDepartmentReference | null
+  counterparty?: InvoicePartyReference | null
+}
+
+export interface Invoice {
+  id: number
+  code?: string | null
+  invoiceCode?: string | null
+  invoiceNo?: string | null
+  kind: InvoiceKind
+  status: InvoiceStatus
+  contract: Contract | InvoiceReference
+  originalInvoice?: InvoiceReference | null
+  invoiceDate?: string | null
+  periodMonth?: string | null
+  amountsVisible?: boolean
+  amounts?: MoneyView | null
+  amountGross?: string
+  amountTax?: string
+  amountNet?: string
+  allocations: InvoiceAllocation[]
+  confirmedBy?: {
+    id: number
+    displayName: string
+  } | null
+  confirmedAt?: string | null
+  voidedBy?: {
+    id: number
+    displayName: string
+  } | null
+  voidReason?: string | null
+  voidedByName?: string | null
+  voidedAt?: string | null
+  version: number
+  createdAt?: string | null
+  updatedAt?: string | null
+}

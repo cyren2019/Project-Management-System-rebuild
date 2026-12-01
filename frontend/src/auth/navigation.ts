@@ -10,7 +10,7 @@ export interface NavigationItem {
 const BUSINESS_ITEMS: NavigationItem[] = [
   { name: 'projects', label: '项目', to: '/business/projects', enabled: true },
   { name: 'contracts', label: '合同', to: '/business/contracts', enabled: true },
-  { name: 'revenue', label: '收入回款', to: '/business/revenue', enabled: false },
+  { name: 'revenue', label: '收入回款', to: '/business/revenue', enabled: true },
   { name: 'costs', label: '成本费用', to: '/business/costs', enabled: false },
   { name: 'accounting', label: '月度核算', to: '/business/accounting', enabled: false },
   { name: 'analysis', label: '经营分析', to: '/business/analysis', enabled: false }

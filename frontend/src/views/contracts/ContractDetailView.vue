@@ -198,6 +198,78 @@
       </section>
     </div>
 
+    <section v-if="contract.contractType === 'INCOME'" class="panel upcoming-panel">
+      <div class="section-heading">
+        <div>
+          <div class="tabs contract-detail-tabs">
+            <button type="button" class="active">发票与应收</button>
+            <button type="button" disabled>回款核销 · 下一阶段</button>
+          </div>
+          <h2>合同发票</h2>
+          <p class="muted">仅显示已归属本收入合同的发票；项目分配和部门口径以发票明细为准。</p>
+        </div>
+        <div class="action-row">
+          <RouterLink
+            class="button ghost-dark compact"
+            :to="{ name: 'revenue', query: { contractId: contract.id } }"
+          >
+            查看全部
+          </RouterLink>
+          <RouterLink
+            v-if="contract.contractType === 'INCOME' && contract.status === 'ACTIVE' && canWrite"
+            class="button primary compact"
+            :to="{ name: 'invoice-new', query: { contractId: contract.id } }"
+          >
+            新建发票
+          </RouterLink>
+        </div>
+      </div>
+      <p v-if="invoiceError" class="alert warning">{{ invoiceError }}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>发票</th>
+              <th>开票日期</th>
+              <th>项目</th>
+              <th>不含税金额</th>
+              <th>类型 / 状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="invoice in contractInvoices" :key="invoice.id">
+              <td>
+                <RouterLink
+                  class="table-link"
+                  :to="{ name: 'invoice-detail', params: { id: invoice.id } }"
+                >
+                  {{ invoice.invoiceNo || invoice.code || `发票 #${invoice.id}` }}
+                </RouterLink>
+              </td>
+              <td>{{ invoice.invoiceDate || invoice.periodMonth?.slice(0, 7) || '—' }}</td>
+              <td>
+                {{ invoice.allocations.map((allocation) => invoiceAllocationProject(allocation).name).join('、') || '—' }}
+              </td>
+              <td class="money">{{ invoiceNetAmount(invoice) }}</td>
+              <td>
+                <div class="inline-actions">
+                  <span class="status-badge" :class="invoice.kind.toLowerCase()">
+                    {{ INVOICE_KIND_LABELS[invoice.kind] }}
+                  </span>
+                  <span class="status-badge" :class="invoice.status.toLowerCase()">
+                    {{ INVOICE_STATUS_LABELS[invoice.status] }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!invoiceError && contractInvoices.length === 0">
+              <td colspan="5" class="muted">本收入合同尚未录入发票。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section v-if="contract.status === 'ACTIVE' && canWrite" class="panel">
       <h2>提交合同变更</h2>
       <p class="muted">金额变化必须满足“含税变化 = 不含税变化 + 税额变化”。</p>
@@ -329,12 +401,20 @@ import {
   CONTRACT_STATUS_LABELS,
   CONTRACT_TYPE_LABELS
 } from '@/contract/labels'
+import {
+  HIDDEN_AMOUNTS_LABEL,
+  INVOICE_KIND_LABELS,
+  INVOICE_STATUS_LABELS,
+  invoiceAmounts,
+  invoiceAllocationProject
+} from '@/invoice/labels'
 import type {
   Contract,
   ContractChange,
   ContractDetail,
   ContractStatus,
   Counterparty,
+  Invoice,
   MoneyView,
   PageResponse,
   Project
@@ -352,9 +432,11 @@ const contract = ref<Contract | null>(null)
 const changes = ref<ContractChange[]>([])
 const projects = ref<Project[]>([])
 const counterparties = ref<Counterparty[]>([])
+const contractInvoices = ref<Invoice[]>([])
 const editing = ref(false)
 const saving = ref(false)
 const error = ref('')
+const invoiceError = ref('')
 
 const eligibleCounterparties = computed(() => {
   const type = contract.value?.contractType
@@ -407,7 +489,12 @@ const changeForm = ref({
   projectAllocations: [] as AllocationRow[]
 })
 
-onMounted(load)
+onMounted(async () => {
+  await load()
+  if (contract.value?.contractType === 'INCOME') {
+    await loadInvoices()
+  }
+})
 
 async function load() {
   try {
@@ -423,6 +510,18 @@ async function load() {
     resetEditForm()
   } catch (reason) {
     error.value = messageOf(reason)
+  }
+}
+
+async function loadInvoices() {
+  invoiceError.value = ''
+  try {
+    const page = await api<PageResponse<Invoice>>(
+      `/api/invoices?contractId=${contractId}&page=1&size=5`
+    )
+    contractInvoices.value = page.items
+  } catch (reason) {
+    invoiceError.value = messageOf(reason)
   }
 }
 
@@ -606,6 +705,11 @@ function formatPercent(value: string) {
 
 function moneyView(base: MoneyView) {
   return base
+}
+
+function invoiceNetAmount(invoice: Invoice) {
+  const amounts = invoiceAmounts(invoice)
+  return amounts ? `¥ ${formatMoney(amounts.net)}` : HIDDEN_AMOUNTS_LABEL
 }
 
 function messageOf(reason: unknown) {

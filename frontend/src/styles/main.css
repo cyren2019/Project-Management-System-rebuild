@@ -361,6 +361,16 @@ select:focus {
   background: var(--danger-soft);
 }
 
+.alert.warning {
+  color: #78501d;
+  background: #fbefdb;
+}
+
+.alert.success {
+  color: #1e6548;
+  background: #dcefe2;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -491,7 +501,8 @@ th {
 }
 
 .status-badge.active,
-.status-badge.approved {
+.status-badge.approved,
+.status-badge.confirmed {
   color: #1e6548;
   background: #dcefe2;
 }
@@ -500,6 +511,16 @@ th {
 .status-badge.rejected {
   color: #89423b;
   background: #f6e2df;
+}
+
+.status-badge.red {
+  color: #89423b;
+  background: #f8e4e1;
+}
+
+.status-badge.normal {
+  color: #28543f;
+  background: var(--primary-soft);
 }
 
 .span-2 {
@@ -701,6 +722,75 @@ textarea:focus {
 .form-actions {
   justify-content: flex-end;
   margin-top: 18px;
+}
+
+.form-note {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.amount-check {
+  min-height: 68px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f4f7f2;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.amount-check strong {
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.invalid {
+  color: var(--danger) !important;
+}
+
+.allocation-editor {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f7f9f5;
+}
+
+.amount-allocation-row {
+  grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px) auto;
+}
+
+.allocation-total {
+  display: grid;
+  grid-template-columns: minmax(100px, auto) minmax(120px, 1fr);
+  gap: 8px 18px;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.allocation-total strong {
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-detail-tabs {
+  margin-top: 2px;
+  margin-bottom: 18px;
+}
+
+.contract-detail-tabs button:disabled {
+  cursor: default;
 }
 
 .reset-zone {

@@ -22,6 +22,8 @@ import com.company.biz.counterparty.CounterpartyRepository;
 import com.company.biz.counterparty.CounterpartyType;
 import com.company.biz.department.Department;
 import com.company.biz.department.DepartmentRepository;
+import com.company.biz.invoice.InvoiceProjectAllocationRepository;
+import com.company.biz.invoice.InvoiceRepository;
 import com.company.biz.project.BusinessProjectRepository;
 import com.company.biz.project.ProjectDepartmentChangeRepository;
 import com.company.biz.project.ProjectService;
@@ -80,6 +82,12 @@ class ContractIntegrationTest {
     private ContractRepository contractRepository;
 
     @Autowired
+    private InvoiceProjectAllocationRepository invoiceAllocationRepository;
+
+    @Autowired
+    private InvoiceRepository invoiceRepository;
+
+    @Autowired
     private AuditRecordRepository auditRepository;
 
     @Autowired
@@ -88,6 +96,9 @@ class ContractIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         auditRepository.deleteAll();
+        invoiceAllocationRepository.deleteAll();
+        invoiceRepository.deleteRedInvoices();
+        invoiceRepository.deleteNormalInvoices();
         contractChangeRepository.deleteAll();
         contractProjectRepository.deleteAll();
         contractRepository.deleteAll();
